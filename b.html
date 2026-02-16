@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBA SHOOTING CHALLENGE</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; font-family: 'Syncopate', sans-serif; color: white; }
+        
+        #logo-header {
+            position: absolute;
+            top: 25px; left: 0; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 60px; box-sizing: border-box; z-index: 1000;
+        }
+        .logo-img { display: block; object-fit: contain; }
+        .left { height: 140px; filter: drop-shadow(0 0 15px rgba(255,255,255,0.3)); }
+        .right { height: 110px; filter: drop-shadow(0 0 25px #00f2ff); }
+
+        #bg-video-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; object-fit: cover; opacity: 0.25; transition: 1s ease-in-out;
+        }
+
+        #ui { position: absolute; width: 100%; height: 100%; z-index: 100; display: flex; align-items: center; justify-content: center; }
+
+        #registration-page {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.95);
+            padding: 30px;
+            border: 2px solid #00f2ff;
+            border-radius: 20px;
+            box-shadow: 0 0 30px #00f2ff;
+            z-index: 2000;
+            width: 420px;
+        }
+        #registration-page h2 { margin-top: 0; color: #00f2ff; letter-spacing: 2px; font-size: 1.2rem; }
+        .input-group { width: 100%; margin: 10px 0; }
+        .input-group label { display: block; font-family: 'Space Mono'; font-size: 0.75rem; margin-bottom: 4px; color: #00f2ff; }
+        .input-group input { 
+            width: 100%; padding: 10px; background: #111; border: 1px solid #444; 
+            color: white; font-family: 'Space Mono'; box-sizing: border-box; outline: none;
+        }
+
+        #start-screen { display: flex; align-items: center; justify-content: center; text-align: center; }
+        #start-bg-gif { height: 40vh; border-radius: 20px; margin-right: 4vw; filter: drop-shadow(0 0 30px #00f2ff); }
+        
+        #game-title { 
+            font-size: 4.5vw; 
+            line-height: 1.1;
+            text-shadow: 0 0 20px #00f2ff, 0 0 40px #00f2ff; 
+            margin: 0; 
+            max-width: 55vw;
+        }
+        
+        .btn { font-size: 1.2vw; color: #00f2ff; border: 2px solid #00f2ff; padding: 12px 30px; cursor: pointer; margin-top: 25px; letter-spacing: 3px; background: transparent; transition: 0.3s; text-transform: uppercase; }
+        .btn:hover { background: #00f2ff; color: #000; box-shadow: 0 0 50px #00f2ff; }
+
+        #combo-popup { position: absolute; font-size: 10vw; font-weight: 900; text-transform: uppercase; pointer-events: none; z-index: 5000; display: none; text-align: center; width: 100%; top: 40%; color: #00f2ff; text-shadow: 0 0 20px #00f2ff, 4px 4px 0px #000; }
+        #status-msg { position: absolute; top: 22%; width: 100%; text-align: center; font-size: 3.5vw; color: #00f2ff; display: none; }
+        #pre-countdown { display: none; font-size: 10vw; color: #00f2ff; text-shadow: 0 0 50px #00f2ff; text-align: center; }
+        #game-ui { display: none; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; }
+        #score-display { font-size: 20vw; text-shadow: 0 0 40px #00f2ff; margin: 0; }
+        #timer-box { position: absolute; top: 5%; right: 5%; font-size: 6vw; color: #ff0055; font-family: 'Space Mono', monospace; }
+
+        #rank-page { display: none; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; text-align: center; }
+        #rank-roast { font-size: 1.8vw; color: #ff0055; margin-top: 10px; font-family: 'Space Mono'; max-width: 75%; }
+        #rank-gif { height: 35vh; border-radius: 15px; border: 3px solid #00f2ff; margin: 12px 0; }
+    </style>
+</head>
+<body>
+
+    <img id="bg-video-overlay" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJpZzRreXRid3Z6Ymx6bmZ6bmZ6bmZ6bmZ6bmZ6bmZ6bmZ6JmVwPXYxX2dpZnNfc2VhcmNoJmN0PWc/3o7TKMGpxx7S9xMTGU/giphy.gif">
+
+    <div id="ui">
+        <div id="logo-header">
+            <img src="sport logo.png" class="logo-img left">
+            <img src="Texts (1).png" class="logo-img right">
+        </div>
+
+        <div id="start-screen">
+            <img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExOW1sazU0cmxuOGppdHRibXM4NzNsNTFxbW5idDV6OXV2am5mYjd2dyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/mFdnWF1RTI7fi/giphy.gif" id="start-bg-gif">
+            <div style="display: flex; flex-direction: column; align-items: center;">
+                <h1 id="game-title">NBA SHOOTING CHALLENGE</h1>
+                <div class="btn" onclick="goToDetails()">ENTER DETAILS</div>
+            </div>
+        </div>
+
+        <div id="registration-page">
+            <h2>ATHLETE BIO</h2>
+            <div class="input-group"><label>NAME</label><input type="text" id="reg-name" placeholder="Full Name"></div>
+            <div class="input-group"><label>REGISTRATION NO.</label><input type="text" id="reg-id" placeholder="ID No."></div>
+            <div class="input-group"><label>YEAR/SEC</label><input type="text" id="reg-year" placeholder="e.g. 2nd Year/A"></div>
+            <div class="input-group"><label>PHONE NO.</label><input type="text" id="reg-phone" placeholder="Contact No."></div>
+            <div class="btn" onclick="lockInAthlete()" style="font-size: 1vw; padding: 10px 20px;">LOCK IN & START</div>
+        </div>
+
+        <div id="pre-countdown"></div>
+        <div id="status-msg">READY UP!</div>
+        <div id="combo-popup">SWISH!</div>
+
+        <div id="game-ui">
+            <div id="timer-box">60</div>
+            <h1 id="score-display">0</h1>
+        </div>
+
+        <div id="rank-page">
+            <h1 id="rank-title" style="font-size: 4vw; text-shadow: 0 0 20px #00f2ff;"></h1>
+            <img id="rank-gif" src="" alt="Result">
+            <div id="rank-roast"></div>
+            <div class="btn" onclick="location.reload()">NEXT ATHLETE</div>
+        </div>
+    </div>
+
+<script>
+    let score = 0, time = 60, active = false;
+    let athleteData = {};
+
+    function goToDetails() {
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('registration-page').style.display = 'flex';
+    }
+
+    function lockInAthlete() {
+        athleteData = {
+            name: document.getElementById('reg-name').value || "Guest",
+            regNo: document.getElementById('reg-id').value || "N/A",
+            year: document.getElementById('reg-year').value || "N/A",
+            phone: document.getElementById('reg-phone').value || "N/A"
+        };
+        document.getElementById('registration-page').style.display = 'none';
+        startCountdown();
+    }
+
+    function startCountdown() {
+        document.getElementById('logo-header').style.display = 'none';
+        const preCount = document.getElementById('pre-countdown');
+        preCount.style.display = 'block';
+        let words = ["3", "READY?", "2", "STEADY...", "1", "SHOOT!", "GO!!"];
+        let i = 0;
+        const countInterval = setInterval(() => {
+            if(i < words.length) {
+                preCount.textContent = words[i];
+                i++;
+            } else {
+                clearInterval(countInterval);
+                preCount.style.display = 'none';
+                startGame();
+            }
+        }, 800);
+    }
+
+    function startGame() {
+        score = 0; time = 60; active = true;
+        document.getElementById('game-ui').style.display = 'flex';
+        document.getElementById('status-msg').style.display = 'block';
+        const clock = setInterval(() => {
+            time--;
+            document.getElementById('timer-box').textContent = time;
+            if (time <= 10) { 
+                document.getElementById('status-msg').textContent = "BUZZER BEATER!!!"; 
+                document.getElementById('status-msg').style.color = "#ff0000"; 
+            }
+            if(time <= 0) { clearInterval(clock); active = false; endGame(); }
+        }, 1000);
+    }
+
+    // UPDATED CONTROLS: Space for 2pts, "3" key for 3pts
+    document.addEventListener('keydown', (e) => {
+        if(!active) return;
+        
+        let pointsEarned = 0;
+        let showPopup = false;
+
+        if(e.code === 'Space' || e.key === ' ') { 
+            e.preventDefault();
+            pointsEarned = 2;
+            showPopup = true;
+        } else if(e.key === '3') {
+            pointsEarned = 3;
+            showPopup = true;
+            // Visual feedback for a 3-pointer
+            document.getElementById('combo-popup').textContent = "TREY BALL!";
+        }
+
+        if(pointsEarned > 0) {
+            score += pointsEarned;
+            document.getElementById('score-display').textContent = score; 
+            
+            if(score % 4 === 0 || e.key === '3') {
+                let cp = document.getElementById('combo-popup');
+                if(e.key !== '3') cp.textContent = "SWISH!";
+                cp.style.display = 'block';
+                setTimeout(() => cp.style.display = 'none', 600);
+            }
+        }
+    });
+
+    function endGame() {
+        document.getElementById('game-ui').style.display = 'none';
+        document.getElementById('status-msg').style.display = 'none';
+        const page = document.getElementById('rank-page');
+        const title = document.getElementById('rank-title');
+        const gif = document.getElementById('rank-gif');
+        const roast = document.getElementById('rank-roast');
+        page.style.display = 'flex';
+
+        let rank = "";
+        if (score >= 40) {
+            rank = "MVP SOVEREIGN";
+            gif.src = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcGVyZHR5aDlldHI2ODBteDI4M3ludmJiM3lhcHBlOTg0a2Y4YjlmMCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/dQ2hNt4MVbguZ5yu4M/giphy.gif";
+            roast.textContent = "UNGUARDABLE. YOU'RE DROPPING 50 ON THEIR HEADS.";
+            confetti({ particleCount: 400 });
+        } else if (score >= 30) {
+            rank = "STARTER";
+            gif.src = "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3eXZiaHlmdG56aWI0c3Z4NTdveXVqdjM3cThpYWRqZGV6Mmc1b2EwcSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/C4u9WUAn2CMly6hh8c/giphy.gif";
+            roast.textContent = "COACH MIGHT ACTUALLY PLAY YOU. KEEP SHOOTING.";
+        } else if (score >= 20) {
+            rank = "BENCHWARMER";
+            gif.src = "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3eXZiaHlmdG56aWI0c3Z4NTdveXVqdjM3cThpYWRqZGV6Mmc1b2EwcSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/fPNtIMIHfzvFlYPFDD/giphy.gif";
+            roast.textContent = "NICE JERSEY. TOO BAD YOU'LL NEVER GET IT SWEATY.";
+        } else if (score >= 10) {
+            rank = "WATER BOY";
+            gif.src = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExczdhbmhtcWtndXBjMnlqZ21keG5qZmVwczFka3J3ZDV1ZDZrMmx1MyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/EH710AfxjA45j1eios/giphy.gif";
+            roast.textContent = "ARE YOU EVEN TRYING? AIRBALL!";
+        } else {
+            rank = "BROKEN ANKLES";
+            gif.src = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaXdtcDh4ZXdkcW5oYm95cHM3ZmV0eTFzN3F6b2llODYybmRqbml1OSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/7zW5KQI8Zez4lTuvQr/giphy.gif";
+            roast.textContent = "RETIRE NOW. YOU JUST GOT CROSSED UP BY A STATUE.";
+        }
+        title.textContent = rank;
+        saveDataToLaptop(rank);
+    }
+
+    function saveDataToLaptop(finalRank) {
+        const csvContent = "data:text/csv;charset=utf-8," 
+            + "NAME,REG_NO,YEAR_SEC,PHONE,SCORE,RANK\n"
+            + `${athleteData.name},${athleteData.regNo},${athleteData.year},"\t${athleteData.phone}",${score},${finalRank}`;
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `Athlete_Result_${athleteData.name}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+</body>
+</html>
